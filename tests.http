@@ -102,7 +102,7 @@ POST http://localhost:8095/professeurs
 Content-Type: application/json
 
 {
-  "nomProfesseur": "Pr. El Amrani",
+  "nomProfesseur": "hhhhhhh",
   "specialite": "Architecture Microservices"
 }
 

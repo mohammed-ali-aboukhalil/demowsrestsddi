@@ -18,6 +18,7 @@ public class DemowsrestsddiApplication implements CommandLineRunner {
     @Autowired ProfesseurRepository professeurRepository; // Injecte le repository des professeurs
     @Autowired ModuleRepository moduleRepository; // Injecte le repository des modules
     @Autowired NoteRepository noteRepository; // Injecte le repository des notes
+    @Autowired AdminRepository adminRepository; // Injecte le repository de l'administrateur
 
     public static void main(String[] args) {
         SpringApplication.run(DemowsrestsddiApplication.class, args); // Démarre le serveur Tomcat et le contexte Spring
@@ -25,6 +26,11 @@ public class DemowsrestsddiApplication implements CommandLineRunner {
 
     @Override // Méthode exécutée automatiquement juste après le démarrage de l'application
     public void run(String @NonNull ... args) throws Exception {
+
+        // Création automatique du compte Admin unique si la table ADMIN est vide
+        if (adminRepository.count() == 0) {
+            adminRepository.save(new Admin(null, "admin", "admin123", "Administrateur ESTEM", "ADMIN"));
+        }
 
         // Sécurité : n'insère les données de test QUE si la table FILIERE est vide (évite les doublons au redémarrage)
         if (filiereRepository.count() == 0) {

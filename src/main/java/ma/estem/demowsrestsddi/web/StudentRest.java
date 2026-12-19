@@ -11,6 +11,7 @@ import java.util.LinkedHashMap; // Map qui conserve l'ordre d'insertion des clé
 import java.util.List; // Type List
 import java.util.Map; // Type Map (clé -> valeur, converti en objet JSON)
 
+@CrossOrigin("*")
 @RestController // Indique que cette classe est un Web Service REST (les retours sont convertis en JSON)
 @RequestMapping("/students") // Préfixe d'URL commun à toutes les méthodes de cette classe
 @AllArgsConstructor // Injecte automatiquement studentRepository et noteRepository via le constructeur

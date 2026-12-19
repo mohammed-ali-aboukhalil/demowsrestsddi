@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*; // Annotations REST
 
 import java.util.List; // Type List
 
+@CrossOrigin("*")
 @RestController // Contrôleur REST
 @RequestMapping("/notes") // URL de base : http://localhost:8095/notes
 @AllArgsConstructor // Injecte noteRepository automatiquement
@@ -27,6 +28,19 @@ public class NoteRest {
     @PostMapping // POST /notes : ajoute une note
     public Note add(@RequestBody Note note) {
         return noteRepository.save(note); // Enregistre en base
+    }
+
+    @PutMapping("/{id}")
+    public Note update(@PathVariable Long id, @RequestBody Note details) {
+        Note n = noteRepository.findById(id).orElse(null);
+        if (n != null) {
+            n.setValeur(details.getValeur());
+            n.setDateExamen(details.getDateExamen());
+            n.setStudent(details.getStudent());
+            n.setModule(details.getModule());
+            return noteRepository.save(n);
+        }
+        return null;
     }
 
     @DeleteMapping("/{id}") // DELETE /notes/1 : supprime une note
