@@ -1,89 +1,60 @@
 package ma.estem.demowsrestsddi.web;
 
-import lombok.AllArgsConstructor;
-import ma.estem.demowsrestsddi.entities.Filiere;
-import ma.estem.demowsrestsddi.entities.Note;
-import ma.estem.demowsrestsddi.entities.Student;
-import ma.estem.demowsrestsddi.repositories.FiliereRepository;
-import ma.estem.demowsrestsddi.repositories.NoteRepository;
-import ma.estem.demowsrestsddi.repositories.StudentRepository;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import ma.estem.demowsrestsddi.dto.request.FiliereCreateRequest;
+import ma.estem.demowsrestsddi.dto.request.FiliereUpdateRequest;
+import ma.estem.demowsrestsddi.dto.response.ClassementResponse;
+import ma.estem.demowsrestsddi.dto.response.FiliereResponse;
+import ma.estem.demowsrestsddi.services.FiliereService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
-@CrossOrigin("*")
 @RestController
 @RequestMapping("/filieres")
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class FiliereRest {
 
-    private FiliereRepository filiereRepository;
-    private StudentRepository studentRepository;
-    private NoteRepository noteRepository;
+    private final FiliereService filiereService;
 
     @GetMapping
-    public List<Filiere> getAllFilieres() {
-        return filiereRepository.findAll();
+    public List<FiliereResponse> getAllFilieres() {
+        return filiereService.findAll();
     }
 
     @GetMapping("/{id}")
-    public Filiere getFiliereById(@PathVariable Long id) {
-        return filiereRepository.findById(id).orElse(null);
+    public FiliereResponse getFiliereById(@PathVariable Long id) {
+        return filiereService.findById(id);
     }
 
     @PostMapping
-    public Filiere addFiliere(@RequestBody Filiere filiere) {
-        return filiereRepository.save(filiere);
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('ADMIN')")
+    public FiliereResponse addFiliere(@Valid @RequestBody FiliereCreateRequest request) {
+        return filiereService.create(request);
     }
 
     @PutMapping("/{id}")
-    public Filiere updateFiliere(@PathVariable Long id, @RequestBody Filiere filiereDetails) {
-        Filiere f = filiereRepository.findById(id).orElse(null);
-        if (f != null) {
-            f.setCodeFiliere(filiereDetails.getCodeFiliere());
-            f.setNomFiliere(filiereDetails.getNomFiliere());
-            return filiereRepository.save(f);
-        }
-        return null;
+    @PreAuthorize("hasRole('ADMIN')")
+    public FiliereResponse updateFiliere(
+            @PathVariable Long id,
+            @Valid @RequestBody FiliereUpdateRequest request
+    ) {
+        return filiereService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteFiliere(@PathVariable Long id) {
-        filiereRepository.deleteById(id);
+        filiereService.delete(id);
     }
 
     @GetMapping("/{id}/classement")
-    public List<Map<String, Object>> getClassementFiliere(@PathVariable Long id) {
-        List<Student> students = studentRepository.findByFiliereIdFiliere(id);
-        List<Map<String, Object>> classement = new ArrayList<>();
-
-        for (Student s : students) {
-            List<Note> notes = noteRepository.findByStudentIdStudent(s.getIdStudent());
-            double sommePonderee = 0;
-            double sommeCoefs = 0;
-            for (Note n : notes) {
-                double coef = n.getModule().getCoefficient();
-                sommePonderee += n.getValeur() * coef;
-                sommeCoefs += coef;
-            }
-            double moyenne = sommeCoefs > 0 ? Math.round((sommePonderee / sommeCoefs) * 100.0) / 100.0 : 0.0;
-
-            Map<String, Object> ligne = new LinkedHashMap<>();
-            ligne.put("idStudent", s.getIdStudent());
-            ligne.put("nomComplet", s.getFirstNameStudent() + " " + s.getLastNameStudent());
-            ligne.put("moyenne", moyenne);
-            classement.add(ligne);
-        }
-
-        classement.sort((a, b) -> Double.compare((double) b.get("moyenne"), (double) a.get("moyenne")));
-
-        for (int i = 0; i < classement.size(); i++) {
-            classement.get(i).put("rang", i + 1);
-        }
-
-        return classement;
+    public List<ClassementResponse> getClassementFiliere(@PathVariable Long id) {
+        return filiereService.getClassement(id);
     }
 }

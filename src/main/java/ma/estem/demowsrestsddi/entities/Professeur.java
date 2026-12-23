@@ -1,21 +1,39 @@
-package ma.estem.demowsrestsddi.entities; // Package des entités
+package ma.estem.demowsrestsddi.entities;
 
-import jakarta.persistence.*; // Annotations JPA
-import lombok.*; // Annotations Lombok
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.PrimaryKeyJoinColumn;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
-@Entity // Déclare la classe comme table
-@Table(name = "PROFESSEUR") // Nom de la table dans MySQL
-@Getter @Setter @ToString @NoArgsConstructor @AllArgsConstructor // Génère les méthodes de base via Lombok
-public class Professeur {
+@Entity
+@Table(name = "PROFESSEUR")
+@PrimaryKeyJoinColumn(name = "ID_PROFESSEUR")
+@Getter
+@Setter
+@ToString(callSuper = true)
+@NoArgsConstructor
+public class Professeur extends User {
 
-    @Id // Clé primaire
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto-incrémentation
-    @Column(name = "ID_PROFESSEUR") // Nom de la colonne clé primaire
-    private Long idProfesseur; // Identifiant unique du professeur
+    @Column(name = "SPECIALITE")
+    private String specialite;
 
-    @Column(name = "NOM_PROFESSEUR") // Nom de la colonne pour le nom
-    private String nomProfesseur; // Nom du professeur
+    public Long getIdProfesseur() {
+        return getIdUser();
+    }
 
-    @Column(name = "SPECIALITE") // Nom de la colonne pour la spécialité
-    private String specialite; // Domaine d'enseignement (ex: "Web Services")
+    public void setIdProfesseur(Long idProfesseur) {
+        setIdUser(idProfesseur);
+    }
+
+    public String getNomProfesseur() {
+        return getNom();
+    }
+
+    public void setNomProfesseur(String nomProfesseur) {
+        setNom(nomProfesseur);
+    }
 }

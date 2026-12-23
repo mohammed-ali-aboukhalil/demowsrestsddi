@@ -8,4 +8,13 @@ import java.util.List; // Importe le type List
 // Interface DAO pour la table MODULE
 public interface ModuleRepository extends JpaRepository<Module, Long> {
     List<Module> findByFiliereIdFiliere(Long idFiliere); // Récupère tous les modules rattachés à une filière donnée
+
+    boolean existsByFiliere_IdFiliereAndProfesseur_Username(
+            Long idFiliere,
+            String professeurUsername
+    );
+
+    boolean existsByFiliere_IdFiliere(Long idFiliere);
+
+    boolean existsByProfesseur_IdUser(Long idProfesseur);
 }

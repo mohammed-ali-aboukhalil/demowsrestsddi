@@ -1,46 +1,44 @@
 package ma.estem.demowsrestsddi.web;
 
-import lombok.AllArgsConstructor;
-import ma.estem.demowsrestsddi.entities.Admin;
-import ma.estem.demowsrestsddi.repositories.AdminRepository;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import ma.estem.demowsrestsddi.dto.request.LoginRequest;
+import ma.estem.demowsrestsddi.dto.response.LoginResponse;
+import ma.estem.demowsrestsddi.services.AuthService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.LinkedHashMap;
-import java.util.Map;
-
 @RestController
 @RequestMapping("/auth")
-@CrossOrigin("*") // Autorise l'application mobile Flutter à appeler l'API
-@AllArgsConstructor
+@RequiredArgsConstructor
 public class AuthRest {
 
-    private AdminRepository adminRepository;
+    private final AuthService authService;
 
-    // POST http://localhost:8095/auth/login
+    @Value("${jwt.expiration-ms}")
+    private long expirationMs;
+
     @PostMapping("/login")
-    public ResponseEntity<Map<String, Object>> login(@RequestBody Map<String, String> credentials) {
-        String username = credentials.get("username");
-        String password = credentials.get("password");
-
-        Admin admin = adminRepository.findByUsernameAndPassword(username, password);
-        Map<String, Object> response = new LinkedHashMap<>();
-
-        // Vérifie que l'utilisateur existe ET que son rôle est ADMIN
-        if (admin != null && "ADMIN".equalsIgnoreCase(admin.getRole())) {
-            response.put("success", true);
-            response.put("message", "Connexion administrateur réussie");
-            response.put("idAdmin", admin.getIdAdmin());
-            response.put("username", admin.getUsername());
-            response.put("nomComplet", admin.getNomComplet());
-            response.put("role", admin.getRole());
-            return ResponseEntity.ok(response);
-        }
-
-        // Refus d'accès (401 Unauthorized) si identifiants faux ou rôle non-ADMIN
-        response.put("success", false);
-        response.put("message", "Accès refusé : identifiants incorrects ou rôle non administrateur.");
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest credentials) {
+        return authService.authenticate(credentials.username(), credentials.password())
+                .map(result -> ResponseEntity.ok(new LoginResponse(
+                        true,
+                        "Connexion réussie",
+                        result.userId(),
+                        result.username(),
+                        result.nomComplet(),
+                        result.role(),
+                        result.token(),
+                        "Bearer",
+                        expirationMs / 1000
+                )))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(new LoginResponse(
+                                false,
+                                "Identifiants incorrects.",
+                                null, null, null, null, null, null, null
+                        )));
     }
 }

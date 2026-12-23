@@ -1,27 +1,39 @@
 package ma.estem.demowsrestsddi.entities;
 
-import jakarta.persistence.*;
-import lombok.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.PrimaryKeyJoinColumn;
+import jakarta.persistence.Table;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.ToString;
 
 @Entity
 @Table(name = "ADMIN")
-@Getter @Setter @ToString @NoArgsConstructor @AllArgsConstructor
-public class Admin {
+@PrimaryKeyJoinColumn(name = "ID_ADMIN")
+@Getter
+@Setter
+@ToString(callSuper = true)
+@NoArgsConstructor
+public class Admin extends User {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "ID_ADMIN")
-    private Long idAdmin;
+    public Long getIdAdmin() {
+        return getIdUser();
+    }
 
-    @Column(name = "USERNAME", unique = true, nullable = false)
-    private String username;
+    public void setIdAdmin(Long idAdmin) {
+        setIdUser(idAdmin);
+    }
 
-    @Column(name = "PASSWORD", nullable = false)
-    private String password;
+    public String getNomComplet() {
+        return (getPrenom() == null || getPrenom().isBlank())
+                ? getNom()
+                : getNom() + " " + getPrenom();
+    }
 
-    @Column(name = "NOM_COMPLET")
-    private String nomComplet;
-
-    @Column(name = "ROLE")
-    private String role; // Seul "ADMIN" sera autorisé à se connecter
+    public void setNomComplet(String nomComplet) {
+        if (nomComplet != null) {
+            setNom(nomComplet);
+        }
+    }
 }

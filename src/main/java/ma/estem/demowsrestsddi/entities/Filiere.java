@@ -20,13 +20,14 @@ public class Filiere {
     @Column(name = "ID_FILIERE") // Nom exact de la colonne dans MySQL
     private Long idFiliere; // Identifiant unique de la filière
 
-    @Column(name = "CODE_FILIERE") // Nom de la colonne pour le code
+    @Column(name = "CODE_FILIERE", nullable = false, unique = true) // Nom de la colonne pour le code
     private String codeFiliere; // Code court de la filière (ex: "SDDI")
 
-    @Column(name = "NOM_FILIERE") // Nom de la colonne pour l'intitulé
+    @Column(name = "NOM_FILIERE", nullable = false) // Nom de la colonne pour l'intitulé
     private String nomFiliere; // Nom complet de la filière
 
     @OneToMany(mappedBy = "filiere") // Relation 1-N : une filière a plusieurs étudiants (gérée par l'attribut "filiere" dans Student)
     @JsonIgnore // Évite une boucle infinie lors de l'affichage JSON (Filiere -> Student -> Filiere...)
+    @ToString.Exclude
     private List<Student> students; // Liste des étudiants inscrits dans cette filière
 }

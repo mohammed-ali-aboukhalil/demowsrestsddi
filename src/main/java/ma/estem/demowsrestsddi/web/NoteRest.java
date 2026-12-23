@@ -1,50 +1,56 @@
-package ma.estem.demowsrestsddi.web; // Package des contrôleurs REST
+package ma.estem.demowsrestsddi.web;
 
-import lombok.AllArgsConstructor; // Injection par constructeur
-import ma.estem.demowsrestsddi.entities.Note; // Entité Note
-import ma.estem.demowsrestsddi.repositories.NoteRepository; // Repository Note
-import org.springframework.web.bind.annotation.*; // Annotations REST
+import jakarta.validation.Valid;
+import lombok.AllArgsConstructor;
+import ma.estem.demowsrestsddi.dto.request.NoteCreateRequest;
+import ma.estem.demowsrestsddi.dto.request.NoteUpdateRequest;
+import ma.estem.demowsrestsddi.dto.response.NoteResponse;
+import ma.estem.demowsrestsddi.services.NoteService;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.List; // Type List
+import java.util.List;
 
-@CrossOrigin("*")
-@RestController // Contrôleur REST
-@RequestMapping("/notes") // URL de base : http://localhost:8095/notes
-@AllArgsConstructor // Injecte noteRepository automatiquement
+@RestController
+@RequestMapping("/notes")
+@AllArgsConstructor
 public class NoteRest {
 
-    private NoteRepository noteRepository; // Accès à la table NOTE
+    private final NoteService noteService;
 
-    @GetMapping // GET /notes : affiche toutes les notes
-    public List<Note> getAll() {
-        return noteRepository.findAll(); // Retourne toutes les notes
+    @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public List<NoteResponse> getAll() {
+        return noteService.findAll();
     }
 
-    @GetMapping("/student/{idStudent}") // GET /notes/student/1 : notes d'un étudiant
-    public List<Note> getByStudent(@PathVariable Long idStudent) {
-        return noteRepository.findByStudentIdStudent(idStudent); // Filtre par ID d'étudiant
+    @GetMapping("/student/{idStudent}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROFESSEUR', 'STUDENT')")
+    public List<NoteResponse> getByStudent(@PathVariable Long idStudent) {
+        return noteService.findByStudent(idStudent);
     }
 
-    @PostMapping // POST /notes : ajoute une note
-    public Note add(@RequestBody Note note) {
-        return noteRepository.save(note); // Enregistre en base
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROFESSEUR')")
+    public NoteResponse add(@Valid @RequestBody NoteCreateRequest request) {
+        return noteService.create(request);
     }
 
     @PutMapping("/{id}")
-    public Note update(@PathVariable Long id, @RequestBody Note details) {
-        Note n = noteRepository.findById(id).orElse(null);
-        if (n != null) {
-            n.setValeur(details.getValeur());
-            n.setDateExamen(details.getDateExamen());
-            n.setStudent(details.getStudent());
-            n.setModule(details.getModule());
-            return noteRepository.save(n);
-        }
-        return null;
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROFESSEUR')")
+    public NoteResponse update(
+            @PathVariable Long id,
+            @Valid @RequestBody NoteUpdateRequest request
+    ) {
+        return noteService.update(id, request);
     }
 
-    @DeleteMapping("/{id}") // DELETE /notes/1 : supprime une note
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROFESSEUR')")
     public void delete(@PathVariable Long id) {
-        noteRepository.deleteById(id); // Supprime par ID
+        noteService.delete(id);
     }
 }

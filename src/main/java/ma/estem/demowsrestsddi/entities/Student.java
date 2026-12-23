@@ -5,24 +5,47 @@ import lombok.*; // Annotations Lombok pour éviter le code répétitif
 
 @Entity // Déclare la classe comme table en base de données
 @Table(name = "STUDENT") // Nom de la table dans MySQL
-@Getter @Setter @ToString @NoArgsConstructor @AllArgsConstructor // Génère getters, setters, toString et constructeurs
-public class Student {
+@PrimaryKeyJoinColumn(name = "ID_STUDENT")
+@Getter
+@Setter
+@NoArgsConstructor
+@ToString(callSuper = true)
+public class Student extends User {
 
-    @Id // Clé primaire
-    @GeneratedValue(strategy = GenerationType.IDENTITY) // Auto-incrémentée par MySQL
-    @Column(name = "ID_STUDENT") // Nom de la colonne clé primaire
-    private Long idStudent; // Identifiant unique de l'étudiant
-
-    @Column(name = "FN_STUDENT") // Nom de la colonne pour le prénom
-    private String firstNameStudent; // Prénom de l'étudiant
-
-    @Column(name = "LN_STUDENT") // Nom de la colonne pour le nom
-    private String lastNameStudent; // Nom de famille de l'étudiant
-
-    @Column(name = "EMAIL_STUDENT") // Nom de la colonne pour l'email
-    private String emailStudent; // Adresse email de l'étudiant
-
-    @ManyToOne // Relation N-1 : plusieurs étudiants appartiennent à une seule filière
-    @JoinColumn(name = "ID_FILIERE") // Crée la colonne clé étrangère ID_FILIERE dans la table STUDENT
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ID_FILIERE")
+    @ToString.Exclude
     private Filiere filiere; // Objet Filiere associé à cet étudiant
+
+    public Long getIdStudent() {
+        return getIdUser();
+    }
+
+    public void setIdStudent(Long idStudent) {
+        setIdUser(idStudent);
+    }
+
+    public String getFirstNameStudent() {
+        return getPrenom();
+    }
+
+    public void setFirstNameStudent(String firstNameStudent) {
+        setPrenom(firstNameStudent);
+    }
+
+    public String getLastNameStudent() {
+        return getNom();
+    }
+
+    public void setLastNameStudent(String lastNameStudent) {
+        setNom(lastNameStudent);
+    }
+
+    public String getEmailStudent() {
+        return getEmail();
+    }
+
+    public void setEmailStudent(String emailStudent) {
+        setEmail(emailStudent);
+    }
 }

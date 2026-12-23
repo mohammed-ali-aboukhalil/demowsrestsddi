@@ -1,8 +1,15 @@
-package ma.estem.demowsrestsddi.repositories; // Package des repositories
+package ma.estem.demowsrestsddi.repositories;
 
-import ma.estem.demowsrestsddi.entities.Professeur; // Importe l'entité Professeur
-import org.springframework.data.jpa.repository.JpaRepository; // Interface CRUD de Spring Data JPA
+import ma.estem.demowsrestsddi.entities.Professeur;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-// Interface DAO pour la table PROFESSEUR (toutes les méthodes CRUD sont héritées automatiquement)
+import java.util.Optional;
+
 public interface ProfesseurRepository extends JpaRepository<Professeur, Long> {
+
+    Optional<Professeur> findByUsername(String username);
+
+    boolean existsByUsername(String username);
+
+    boolean existsByEmail(String email);
 }

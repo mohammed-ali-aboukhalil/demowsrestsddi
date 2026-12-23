@@ -61,6 +61,8 @@ POST http://localhost:8095/students
 Content-Type: application/json
 
 {
+  "username": "karim.mansouri",
+  "password": "change-me",
   "firstNameStudent": "Karim",
   "lastNameStudent": "Mansouri",
   "emailStudent": "karim@estem.ma",
@@ -96,17 +98,35 @@ DELETE http://localhost:8095/students/4
 # Retourne la liste des professeurs enregistrés
 GET http://localhost:8095/professeurs
 
-### 3.2 Ajouter un nouveau professeur
+### 3.2 Afficher un professeur par son identifiant
+GET http://localhost:8095/professeurs/1
+
+### 3.3 Ajouter un nouveau professeur
 # Crée un professeur (généralement ID 3)
 POST http://localhost:8095/professeurs
 Content-Type: application/json
 
 {
-  "nomProfesseur": "hhhhhhh",
+  "username": "prof.archi",
+  "password": "change-me-123",
+  "nom": "El Amrani",
+  "prenom": "Sara",
+  "email": "sara.elamrani@estem.ma",
   "specialite": "Architecture Microservices"
 }
 
-### 3.3 Supprimer le professeur de test (ID 3)
+### 3.4 Modifier le professeur de test (adaptez l'ID si besoin)
+PUT http://localhost:8095/professeurs/3
+Content-Type: application/json
+
+{
+  "nom": "El Amrani",
+  "prenom": "Sara",
+  "email": "sara.elamrani@estem.ma",
+  "specialite": "Intelligence Artificielle"
+}
+
+### 3.5 Supprimer le professeur de test (adaptez l'ID si besoin)
 # Supprime le professeur créé ci-dessus
 DELETE http://localhost:8095/professeurs/3
 
