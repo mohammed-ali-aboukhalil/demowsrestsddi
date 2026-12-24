@@ -1,18 +1,39 @@
+### API REST pour le frontend Flutter
+### Base URL locale : remplacez localhost par l'adresse IP de votre ordinateur
+### sur le réseau Wi-Fi (ex. http://192.168.1.10:8095) depuis un appareil physique.
+@baseUrl = http://localhost:8095
+@token = COLLER_LE_TOKEN_JWT_ICI
+
+### Authentification
+### POST /auth/login est public. Utiliser le token reçu dans Authorization
+### pour les autres requêtes : Bearer <token>.
+
+### Connexion (retourne le token JWT et le rôle de l'utilisateur)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "mot-de-passe"
+}
+
+
 ### ====================================================================
-### 1. TESTS DES FILIÈRES (CRUD)
+### FILIÈRES
+### GET : utilisateur authentifié | POST/PUT/DELETE : rôle ADMIN
 ### ====================================================================
 
-### 1.1 Afficher toutes les filières
-# Vérifie que les filières initiales (SDDI, GI) sont bien retournées en JSON
-GET http://localhost:8095/filieres
+### Liste de toutes les filières
+GET {{baseUrl}}/filieres
+Authorization: Bearer {{token}}
 
-### 1.2 Afficher une seule filière par son ID
-# Teste la récupération via PathVariable (ID = 1 -> SDDI)
-GET http://localhost:8095/filieres/1
+### Détail d'une filière
+GET {{baseUrl}}/filieres/1
+Authorization: Bearer {{token}}
 
-### 1.3 Ajouter une nouvelle filière
-# Teste PostMapping et RequestBody (crée généralement l'ID 3)
-POST http://localhost:8095/filieres
+### Créer une filière
+POST {{baseUrl}}/filieres
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -20,9 +41,9 @@ Content-Type: application/json
   "nomFiliere": "Intelligence Artificielle"
 }
 
-### 1.4 Modifier la filière créée (adaptez l'ID si besoin)
-# Teste PutMapping pour mettre à jour le code et le nom de la filière 3
-PUT http://localhost:8095/filieres/3
+### Modifier une filière (remplacer 3 par l'identifiant à modifier)
+PUT {{baseUrl}}/filieres/3
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -30,39 +51,44 @@ Content-Type: application/json
   "nomFiliere": "Intelligence Artificielle et Data Science"
 }
 
-### 1.5 Supprimer la filière de test (ID 3)
-# Teste DeleteMapping sur une filière sans étudiants (pas de conflit de clé étrangère)
-DELETE http://localhost:8095/filieres/3
+### Supprimer une filière
+DELETE {{baseUrl}}/filieres/3
+Authorization: Bearer {{token}}
+
+### Classement des étudiants d'une filière
+GET {{baseUrl}}/filieres/1/classement
+Authorization: Bearer {{token}}
 
 
 ### ====================================================================
-### 2. TESTS DES ÉTUDIANTS (CRUD + RECHERCHES)
+### ÉTUDIANTS
+### Accès : rôles ADMIN, PROFESSEUR ou STUDENT
 ### ====================================================================
 
-### 2.1 Afficher tous les étudiants
-# Retourne tous les étudiants avec leur objet Filiere imbriqué
-GET http://localhost:8095/students
+### Liste de tous les étudiants
+GET {{baseUrl}}/students
+Authorization: Bearer {{token}}
 
-### 2.2 Afficher un étudiant par ID
-# Retourne uniquement l'étudiant n°1
-GET http://localhost:8095/students/1
+### Détail d'un étudiant
+GET {{baseUrl}}/students/1
+Authorization: Bearer {{token}}
 
-### 2.3 Rechercher un étudiant par prénom
-# Teste la méthode personnalisée findByFirstNameStudent via RequestParam
-GET http://localhost:8095/students/search?fn=Ikram
+### Rechercher par prénom (paramètre fn)
+GET {{baseUrl}}/students/search?fn=Ikram
+Authorization: Bearer {{token}}
 
-### 2.4 Filtrer les étudiants par filière
-# Teste la relation ManyToOne : retourne uniquement les étudiants de la filière 1 (SDDI)
-GET http://localhost:8095/students/filiere/1
+### Étudiants d'une filière
+GET {{baseUrl}}/students/filiere/1
+Authorization: Bearer {{token}}
 
-### 2.5 Ajouter un nouvel étudiant dans la filière 1
-# Crée un nouvel étudiant (généralement ID 4) rattaché à la filière ID 1
-POST http://localhost:8095/students
+### Créer un étudiant (idFiliere est l'identifiant de la filière)
+POST {{baseUrl}}/students
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "username": "karim.mansouri",
-  "password": "change-me",
+  "password": "change-me-123",
   "firstNameStudent": "Karim",
   "lastNameStudent": "Mansouri",
   "emailStudent": "karim@estem.ma",
@@ -71,9 +97,9 @@ Content-Type: application/json
   }
 }
 
-### 2.6 Modifier l'étudiant créé (changement d'email et de filière)
-# Passe l'étudiant 4 de la filière 1 vers la filière 2
-PUT http://localhost:8095/students/4
+### Modifier un étudiant (remplacer 4 par l'identifiant à modifier)
+PUT {{baseUrl}}/students/4
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -85,25 +111,35 @@ Content-Type: application/json
   }
 }
 
-### 2.7 Supprimer l'étudiant de test (ID 4)
-# Supprime l'étudiant créé pendant la démo
-DELETE http://localhost:8095/students/4
+### Supprimer un étudiant
+DELETE {{baseUrl}}/students/4
+Authorization: Bearer {{token}}
+
+### Moyenne pondérée et résultat d'un étudiant
+GET {{baseUrl}}/students/1/moyenne
+Authorization: Bearer {{token}}
+
+### Statistiques globales des étudiants
+GET {{baseUrl}}/students/stats
+Authorization: Bearer {{token}}
 
 
 ### ====================================================================
-### 3. TESTS DES PROFESSEURS
+### PROFESSEURS
+### Accès : rôles ADMIN ou PROFESSEUR
 ### ====================================================================
 
-### 3.1 Afficher tous les professeurs
-# Retourne la liste des professeurs enregistrés
-GET http://localhost:8095/professeurs
+### Liste de tous les professeurs
+GET {{baseUrl}}/professeurs
+Authorization: Bearer {{token}}
 
-### 3.2 Afficher un professeur par son identifiant
-GET http://localhost:8095/professeurs/1
+### Détail d'un professeur
+GET {{baseUrl}}/professeurs/1
+Authorization: Bearer {{token}}
 
-### 3.3 Ajouter un nouveau professeur
-# Crée un professeur (généralement ID 3)
-POST http://localhost:8095/professeurs
+### Créer un professeur
+POST {{baseUrl}}/professeurs
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -115,8 +151,9 @@ Content-Type: application/json
   "specialite": "Architecture Microservices"
 }
 
-### 3.4 Modifier le professeur de test (adaptez l'ID si besoin)
-PUT http://localhost:8095/professeurs/3
+### Modifier un professeur (remplacer 3 par l'identifiant à modifier)
+PUT {{baseUrl}}/professeurs/3
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -126,89 +163,133 @@ Content-Type: application/json
   "specialite": "Intelligence Artificielle"
 }
 
-### 3.5 Supprimer le professeur de test (adaptez l'ID si besoin)
-# Supprime le professeur créé ci-dessus
-DELETE http://localhost:8095/professeurs/3
+### Supprimer un professeur
+DELETE {{baseUrl}}/professeurs/3
+Authorization: Bearer {{token}}
 
 
 ### ====================================================================
-### 4. TESTS DES MODULES
+### ADMINISTRATEURS
+### Accès : rôle ADMIN
 ### ====================================================================
 
-### 4.1 Afficher tous les modules
-# Retourne les modules avec leur filière, leur professeur et leur coefficient
-GET http://localhost:8095/modules
+### Liste de tous les administrateurs
+GET {{baseUrl}}/admins
+Authorization: Bearer {{token}}
 
-### 4.2 Afficher les modules d'une filière spécifique (ID 1)
-# Filtre les modules rattachés à la filière SDDI
-GET http://localhost:8095/modules/filiere/1
+### Détail d'un administrateur
+GET {{baseUrl}}/admins/1
+Authorization: Bearer {{token}}
 
-### 4.3 Ajouter un nouveau module
-# Relie ce module à la filière 1 et au professeur 1 (crée généralement ID 3)
-POST http://localhost:8095/modules
+### Créer un administrateur
+POST {{baseUrl}}/admins
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "username": "admin2",
+  "password": "change-me-123",
+  "nom": "Alami",
+  "prenom": "Nora",
+  "email": "nora.alami@estem.ma"
+}
+
+### Modifier un administrateur (remplacer 2 par l'identifiant à modifier)
+PUT {{baseUrl}}/admins/2
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nom": "Alami",
+  "prenom": "Nora",
+  "email": "nora.alami@estem.ma"
+}
+
+### Supprimer un administrateur
+DELETE {{baseUrl}}/admins/2
+Authorization: Bearer {{token}}
+
+
+### ====================================================================
+### MODULES
+### GET : utilisateur authentifié | POST/PUT/DELETE : rôle ADMIN
+### ====================================================================
+
+### Liste de tous les modules
+GET {{baseUrl}}/modules
+Authorization: Bearer {{token}}
+
+### Modules d'une filière
+GET {{baseUrl}}/modules/filiere/1
+Authorization: Bearer {{token}}
+
+### Créer un module
+POST {{baseUrl}}/modules
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "nomModule": "Cloud Computing",
   "coefficient": 2.5,
-  "filiere": {
-    "idFiliere": 1
-  },
-  "professeur": {
-    "idProfesseur": 1
-  }
+  "idFiliere": 1,
+  "idProfesseur": 1
 }
 
-### 4.4 Supprimer le module de test (ID 3)
-# Supprime le module créé ci-dessus
-DELETE http://localhost:8095/modules/3
+### Modifier un module (remplacer 3 par l'identifiant à modifier)
+PUT {{baseUrl}}/modules/3
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "nomModule": "Cloud Computing avancé",
+  "coefficient": 3.0,
+  "idFiliere": 1,
+  "idProfesseur": 1
+}
+
+### Supprimer un module
+DELETE {{baseUrl}}/modules/3
+Authorization: Bearer {{token}}
 
 
 ### ====================================================================
-### 5. TESTS DES NOTES
+### NOTES
+### GET /notes : ADMIN | GET /notes/student/{id} : ADMIN, PROFESSEUR, STUDENT
+### POST/PUT/DELETE : ADMIN ou PROFESSEUR
 ### ====================================================================
 
-### 5.1 Afficher toutes les notes
-# Retourne toutes les notes avec l'étudiant et le module associés
-GET http://localhost:8095/notes
+### Liste de toutes les notes (ADMIN uniquement)
+GET {{baseUrl}}/notes
+Authorization: Bearer {{token}}
 
-### 5.2 Afficher les notes d'un étudiant spécifique (ID 1)
-# Retourne le relevé de notes détaillé de l'étudiant 1 (Ikram)
-GET http://localhost:8095/notes/student/1
+### Notes/relevé d'un étudiant
+GET {{baseUrl}}/notes/student/1
+Authorization: Bearer {{token}}
 
-### 5.3 Ajouter une nouvelle note
-# Attribue 17.5/20 à l'étudiant 3 (Malika) dans le module 1 (format date: AAAA-MM-JJ)
-POST http://localhost:8095/notes
+### Ajouter une note (dateExamen au format AAAA-MM-JJ)
+POST {{baseUrl}}/notes
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
   "valeur": 17.5,
   "dateExamen": "2026-11-25",
-  "student": {
-    "idStudent": 3
-  },
-  "module": {
-    "idModule": 1
-  }
+  "idStudent": 3,
+  "idModule": 1
 }
 
-### 5.4 Supprimer la note de test (ID 5)
-# Supprime la note ajoutée pendant la démo
-DELETE http://localhost:8095/notes/5
+### Modifier une note (remplacer 5 par l'identifiant à modifier)
+PUT {{baseUrl}}/notes/5
+Authorization: Bearer {{token}}
+Content-Type: application/json
 
+{
+  "valeur": 18.0,
+  "dateExamen": "2026-11-25",
+  "idStudent": 3,
+  "idModule": 1
+}
 
-### ====================================================================
-### 6. TESTS DES FONCTIONNALITÉS MÉTIER (MOYENNE, CLASSEMENT, STATS)
-### ====================================================================
-
-### 6.1 Calculer la moyenne pondérée d'un étudiant (ID 1)
-# Calcule somme(note * coef) / somme(coef) et indique si l'étudiant est Admis ou Ajourné
-GET http://localhost:8095/students/1/moyenne
-
-### 6.2 Afficher le classement des étudiants de la filière 1
-# Trie les étudiants de la filière SDDI de la meilleure moyenne à la moins bonne avec leur rang
-GET http://localhost:8095/filieres/1/classement
-
-### 6.3 Afficher les statistiques globales de l'école
-# Retourne le total d'étudiants, le nombre d'admis, le taux de réussite (%) et la moyenne générale
-GET http://localhost:8095/students/stats
+### Supprimer une note
+DELETE {{baseUrl}}/notes/5
+Authorization: Bearer {{token}}
