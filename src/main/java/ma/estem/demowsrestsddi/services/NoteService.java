@@ -11,6 +11,7 @@ import ma.estem.demowsrestsddi.exceptions.ResourceNotFoundException;
 import ma.estem.demowsrestsddi.repositories.ModuleRepository;
 import ma.estem.demowsrestsddi.repositories.NoteRepository;
 import ma.estem.demowsrestsddi.repositories.StudentRepository;
+import ma.estem.demowsrestsddi.security.CurrentUserService;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -29,6 +30,7 @@ public class NoteService {
     private final NoteRepository noteRepository;
     private final ModuleRepository moduleRepository;
     private final StudentRepository studentRepository;
+    private final CurrentUserService currentUserService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @Transactional(readOnly = true)
@@ -67,6 +69,16 @@ public class NoteService {
         }
 
         throw new AccessDeniedException("Accès refusé.");
+    }
+
+    @PreAuthorize("hasRole('PROFESSEUR')")
+    @Transactional(readOnly = true)
+    public List<NoteResponse> findMyNotes() {
+        return noteRepository.findByModuleProfessorAndStudentFiliere(
+                        currentUserService.username())
+                .stream()
+                .map(this::toResponse)
+                .toList();
     }
 
     @PreAuthorize("hasAnyRole('ADMIN', 'PROFESSEUR')")

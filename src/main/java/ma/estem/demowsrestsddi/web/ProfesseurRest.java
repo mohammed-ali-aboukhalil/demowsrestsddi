@@ -5,9 +5,13 @@ import lombok.RequiredArgsConstructor;
 import ma.estem.demowsrestsddi.dto.request.ProfesseurCreateRequest;
 import ma.estem.demowsrestsddi.dto.request.ProfesseurUpdateRequest;
 import ma.estem.demowsrestsddi.dto.response.ProfesseurResponse;
+import ma.estem.demowsrestsddi.dto.response.ModuleResponse;
+import ma.estem.demowsrestsddi.dto.response.StudentDirectoryResponse;
 import ma.estem.demowsrestsddi.services.ProfesseurService;
+import ma.estem.demowsrestsddi.services.ModuleService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +22,19 @@ import java.util.List;
 public class ProfesseurRest {
 
     private final ProfesseurService professeurService;
+    private final ModuleService moduleService;
+
+    @GetMapping("/me/modules")
+    @PreAuthorize("hasRole('PROFESSEUR')")
+    public ResponseEntity<List<ModuleResponse>> getMyModules() {
+        return ResponseEntity.ok(moduleService.findMyModulesAsProfessor());
+    }
+
+    @GetMapping("/me/etudiants")
+    @PreAuthorize("hasRole('PROFESSEUR')")
+    public ResponseEntity<List<StudentDirectoryResponse>> getMyStudents() {
+        return ResponseEntity.ok(professeurService.findMyStudents());
+    }
 
     @GetMapping
     public ResponseEntity<List<ProfesseurResponse>> getAll() {

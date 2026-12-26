@@ -3,12 +3,17 @@ package ma.estem.demowsrestsddi.repositories;
 import ma.estem.demowsrestsddi.entities.Student;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 import java.util.Optional;
 
 public interface StudentRepository extends JpaRepository<Student, Long> {
+
+    @Override
+    @EntityGraph(attributePaths = "filiere")
+    List<Student> findAll();
 
     List<Student> findByPrenomContainingIgnoreCase(String prenom);
 
@@ -44,6 +49,7 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
         Double getWeightedAverage();
     }
 
+    @EntityGraph(attributePaths = "filiere")
     @Query("""
             SELECT DISTINCT s
             FROM Student s, Module m

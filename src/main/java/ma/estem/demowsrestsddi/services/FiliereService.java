@@ -2,6 +2,7 @@ package ma.estem.demowsrestsddi.services;
 
 import lombok.RequiredArgsConstructor;
 import ma.estem.demowsrestsddi.dto.response.ClassementResponse;
+import ma.estem.demowsrestsddi.dto.response.StudentRankResponse;
 import ma.estem.demowsrestsddi.dto.request.FiliereCreateRequest;
 import ma.estem.demowsrestsddi.dto.request.FiliereUpdateRequest;
 import ma.estem.demowsrestsddi.dto.response.FiliereResponse;
@@ -13,6 +14,7 @@ import ma.estem.demowsrestsddi.exceptions.ResourceNotFoundException;
 import ma.estem.demowsrestsddi.repositories.FiliereRepository;
 import ma.estem.demowsrestsddi.repositories.ModuleRepository;
 import ma.estem.demowsrestsddi.repositories.StudentRepository;
+import ma.estem.demowsrestsddi.security.CurrentUserService;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -33,6 +35,7 @@ public class FiliereService {
     private final FiliereRepository filiereRepository;
     private final StudentRepository studentRepository;
     private final ModuleRepository moduleRepository;
+    private final CurrentUserService currentUserService;
 
     @PreAuthorize("hasAnyRole('ADMIN', 'PROFESSEUR', 'STUDENT')")
     @Transactional(readOnly = true)
@@ -81,11 +84,40 @@ public class FiliereService {
         filiereRepository.delete(filiere);
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN', 'PROFESSEUR', 'STUDENT')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'PROFESSEUR')")
     @Transactional(readOnly = true)
     public List<ClassementResponse> getClassement(Long id) {
         findFiliereEntity(id);
         ensureCanViewRanking(id);
+        return buildRanking(id);
+    }
+
+    @PreAuthorize("hasRole('STUDENT')")
+    @Transactional(readOnly = true)
+    public StudentRankResponse getMyRanking() {
+        Student student = studentRepository.findByUsername(currentUserService.username())
+                .orElseThrow(() -> new AccessDeniedException(
+                        "Le compte authentifié ne correspond pas à un étudiant."
+                ));
+        if (student.getFiliere() == null) {
+            throw new AccessDeniedException(
+                    "L'étudiant authentifié n'est associé à aucune filière."
+            );
+        }
+        List<ClassementResponse> ranking =
+                buildRanking(student.getFiliere().getIdFiliere());
+        return ranking.stream()
+                .filter(row -> row.idStudent().equals(student.getIdStudent()))
+                .findFirst()
+                .map(row -> new StudentRankResponse(
+                        row.idStudent(), row.moyenne(), row.rang()
+                ))
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Classement de l'étudiant", student.getIdStudent()
+                ));
+    }
+
+    private List<ClassementResponse> buildRanking(Long id) {
         List<RankingCandidate> classement = studentRepository.findRankingByFiliereId(id).stream()
                 .map(row -> new RankingCandidate(
                         row.getStudentId(),
@@ -136,19 +168,6 @@ public class FiliereService {
         if (isProfessor && moduleRepository
                 .existsByFiliere_IdFiliereAndProfesseur_Username(idFiliere, authentication.getName())) {
             return;
-        }
-
-        boolean isStudent = authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equals("ROLE_STUDENT"));
-        if (isStudent) {
-            boolean isOwnFiliere = studentRepository.findByUsername(authentication.getName())
-                    .map(Student::getFiliere)
-                    .map(Filiere::getIdFiliere)
-                    .filter(idFiliere::equals)
-                    .isPresent();
-            if (isOwnFiliere) {
-                return;
-            }
         }
 
         throw new AccessDeniedException(

@@ -25,6 +25,12 @@ public class NoteRest {
         return noteService.findAll();
     }
 
+    @GetMapping("/mine")
+    @PreAuthorize("hasRole('PROFESSEUR')")
+    public List<NoteResponse> getMyNotes() {
+        return noteService.findMyNotes();
+    }
+
     @GetMapping("/student/{idStudent}")
     @PreAuthorize("hasAnyRole('ADMIN', 'PROFESSEUR', 'STUDENT')")
     public List<NoteResponse> getByStudent(@PathVariable Long idStudent) {

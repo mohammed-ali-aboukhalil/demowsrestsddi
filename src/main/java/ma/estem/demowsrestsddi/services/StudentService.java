@@ -8,6 +8,7 @@ import ma.estem.demowsrestsddi.dto.response.StudentFiliereResponse;
 import ma.estem.demowsrestsddi.dto.response.StudentResponse;
 import ma.estem.demowsrestsddi.dto.response.StudentDirectoryResponse;
 import ma.estem.demowsrestsddi.dto.response.StudentStatsResponse;
+import ma.estem.demowsrestsddi.dto.response.NoteResponse;
 import ma.estem.demowsrestsddi.entities.Filiere;
 import ma.estem.demowsrestsddi.entities.Note;
 import ma.estem.demowsrestsddi.entities.Student;
@@ -20,6 +21,7 @@ import ma.estem.demowsrestsddi.repositories.NoteRepository;
 import ma.estem.demowsrestsddi.repositories.NoteRepository.StudentAverage;
 import ma.estem.demowsrestsddi.repositories.StudentRepository;
 import ma.estem.demowsrestsddi.repositories.UserRepository;
+import ma.estem.demowsrestsddi.security.CurrentUserService;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -40,6 +42,7 @@ public class StudentService {
     private final FiliereRepository filiereRepository;
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final CurrentUserService currentUserService;
 
     @PreAuthorize("hasRole('ADMIN')")
     public List<StudentResponse> findAll() {
@@ -80,7 +83,7 @@ public class StudentService {
                         "Un étudiant ne peut consulter que sa propre filière."
                 );
             }
-            students = studentRepository.findByFiliere_IdFiliere(idFiliere);
+            students = List.of(currentStudent);
         } else {
             students = studentRepository.findByFiliere_IdFiliere(idFiliere);
         }
@@ -154,6 +157,29 @@ public class StudentService {
         );
     }
 
+    @PreAuthorize("hasRole('STUDENT')")
+    @Transactional(readOnly = true)
+    public List<NoteResponse> getMyNotes() {
+        Student student = findCurrentStudent();
+        return noteRepository.findByStudent_IdUser(student.getIdUser())
+                .stream()
+                .map(this::toNoteResponse)
+                .toList();
+    }
+
+    @PreAuthorize("hasRole('STUDENT')")
+    @Transactional(readOnly = true)
+    public StudentAverageResponse getMyAverage() {
+        Student student = findCurrentStudent();
+        double moyenne = calculerMoyenne(student.getIdUser());
+        return new StudentAverageResponse(
+                student.getIdStudent(),
+                student.getFirstNameStudent() + " " + student.getLastNameStudent(),
+                moyenne,
+                moyenne >= 10 ? "Admis" : "Ajourné"
+        );
+    }
+
     @PreAuthorize("hasRole('ADMIN')")
     public StudentStatsResponse getStats() {
         List<StudentAverage> averages = noteRepository.findWeightedAveragesByStudent();
@@ -196,6 +222,13 @@ public class StudentService {
     private Student findStudent(Long id) {
         return studentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Étudiant", id));
+    }
+
+    private Student findCurrentStudent() {
+        return studentRepository.findByUsername(currentUserService.username())
+                .orElseThrow(() -> new AccessDeniedException(
+                        "Le compte authentifié ne correspond pas à un étudiant."
+                ));
     }
 
     private void ensureStudentOwnsResource(Student student) {
@@ -279,6 +312,19 @@ public class StudentService {
                         filiere.getCodeFiliere(),
                         filiere.getNomFiliere()
                 )
+        );
+    }
+
+    private NoteResponse toNoteResponse(Note note) {
+        Student student = note.getStudent();
+        ma.estem.demowsrestsddi.entities.Module module = note.getModule();
+        String fullName = student.getPrenom() == null || student.getPrenom().isBlank()
+                ? student.getNom()
+                : student.getNom() + " " + student.getPrenom();
+        return new NoteResponse(
+                note.getIdNote(), note.getValeur(), note.getDateExamen(),
+                student.getIdStudent(), fullName,
+                module.getIdModule(), module.getNomModule()
         );
     }
 }

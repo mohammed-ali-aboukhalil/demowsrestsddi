@@ -8,7 +8,13 @@ import ma.estem.demowsrestsddi.dto.response.StudentAverageResponse;
 import ma.estem.demowsrestsddi.dto.response.StudentDirectoryResponse;
 import ma.estem.demowsrestsddi.dto.response.StudentResponse;
 import ma.estem.demowsrestsddi.dto.response.StudentStatsResponse;
+import ma.estem.demowsrestsddi.dto.response.ModuleResponse;
+import ma.estem.demowsrestsddi.dto.response.NoteResponse;
+import ma.estem.demowsrestsddi.dto.response.StudentRankResponse;
 import ma.estem.demowsrestsddi.services.StudentService;
+import ma.estem.demowsrestsddi.services.ModuleService;
+import ma.estem.demowsrestsddi.services.FiliereService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -22,6 +28,32 @@ import java.util.List;
 public class StudentRest {
 
     private final StudentService studentService;
+    private final ModuleService moduleService;
+    private final FiliereService filiereService;
+
+    @GetMapping("/me/modules")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<List<ModuleResponse>> getMyModules() {
+        return ResponseEntity.ok(moduleService.findMyModulesAsStudent());
+    }
+
+    @GetMapping("/me/notes")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<List<NoteResponse>> getMyNotes() {
+        return ResponseEntity.ok(studentService.getMyNotes());
+    }
+
+    @GetMapping("/me/moyenne")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<StudentAverageResponse> getMyAverage() {
+        return ResponseEntity.ok(studentService.getMyAverage());
+    }
+
+    @GetMapping("/me/classement")
+    @PreAuthorize("hasRole('STUDENT')")
+    public ResponseEntity<StudentRankResponse> getMyRanking() {
+        return ResponseEntity.ok(filiereService.getMyRanking());
+    }
 
     @GetMapping
     public ResponseEntity<List<StudentResponse>> getAllStudents() {

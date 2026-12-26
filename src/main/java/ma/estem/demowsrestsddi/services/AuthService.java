@@ -1,9 +1,19 @@
 package ma.estem.demowsrestsddi.services;
 
 import lombok.RequiredArgsConstructor;
+import ma.estem.demowsrestsddi.dto.response.AdminResponse;
+import ma.estem.demowsrestsddi.dto.response.ProfesseurResponse;
+import ma.estem.demowsrestsddi.dto.response.StudentFiliereResponse;
+import ma.estem.demowsrestsddi.dto.response.StudentProfileResponse;
+import ma.estem.demowsrestsddi.entities.Admin;
+import ma.estem.demowsrestsddi.entities.Professeur;
+import ma.estem.demowsrestsddi.entities.Student;
 import ma.estem.demowsrestsddi.entities.User;
 import ma.estem.demowsrestsddi.repositories.UserRepository;
+import ma.estem.demowsrestsddi.security.CurrentUserService;
 import ma.estem.demowsrestsddi.security.JwtService;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +32,7 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final CurrentUserService currentUserService;
 
     public Optional<AuthenticationResult> authenticate(String username, String password) {
         if (username == null || username.isBlank() || password == null || password.isBlank()) {
@@ -37,6 +48,44 @@ public class AuthService {
                         user.getRole().name(),
                         jwtService.generateToken(user)
                 ));
+    }
+
+    @PreAuthorize("isAuthenticated()")
+    @Transactional(readOnly = true)
+    public Object getCurrentProfile() {
+        String username = currentUserService.username();
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new AccessDeniedException(
+                        "Le compte authentifié est introuvable."
+                ));
+
+        if (user instanceof Admin admin) {
+            return new AdminResponse(
+                    admin.getIdAdmin(), admin.getUsername(), admin.getNom(),
+                    admin.getPrenom(), admin.getEmail(), admin.getRole().name()
+            );
+        }
+        if (user instanceof Professeur professeur) {
+            return new ProfesseurResponse(
+                    professeur.getIdProfesseur(), professeur.getUsername(),
+                    professeur.getNom(), professeur.getPrenom(), professeur.getEmail(),
+                    professeur.getSpecialite(), professeur.getRole().name()
+            );
+        }
+        if (user instanceof Student student) {
+            return new StudentProfileResponse(
+                    student.getIdStudent(), student.getUsername(),
+                    student.getFirstNameStudent(), student.getLastNameStudent(),
+                    student.getEmailStudent(),
+                    student.getFiliere() == null ? null : new StudentFiliereResponse(
+                            student.getFiliere().getIdFiliere(),
+                            student.getFiliere().getCodeFiliere(),
+                            student.getFiliere().getNomFiliere()
+                    ),
+                    student.getRole().name()
+            );
+        }
+        throw new IllegalStateException("Le type de profil authentifié n'est pas pris en charge.");
     }
 
     private boolean authenticatePassword(User user, String password) {
